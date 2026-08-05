@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aeolus — WASM pipe organ</title>
+<link rel="icon" href="data:,">
+
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<header class="top">
+  <h1>Aeolus</h1>
+  <p class="sub">The aeolus organ engine compiled to WebAssembly, played through an AudioWorklet.</p>
+</header>
+
+<section class="panel">
+  <div class="row">
+    <button id="start" class="primary">Start audio</button>
+    <button id="panic" type="button">All notes off</button>
+    <span id="log" class="log">Press “Start audio” — the browser only allows sound after a click.</span>
+  </div>
+
+  <div class="row meters">
+    <span><label>Latency</label> <span id="latency">—</span></span>
+    <span><label>Voices</label> <span id="voices">0</span></span>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">MIDI</h2>
+  <div class="row">
+    <label for="midi-input">Input</label>
+    <select id="midi-input"><option>(none)</option></select>
+    <span id="midi-status" class="log">Not connected</span>
+  </div>
+  <p class="hint">
+    Each division has its own on-screen keyboard and its own MIDI channel —
+    Manual III on 1, II on 2, I on 3, Pedal on 4 — so they play independently.
+    Change a division's channel next to its name, or set it to <em>omni</em> to
+    have it answer every channel. The computer keyboard
+    (<kbd>A</kbd>…<kbd>'</kbd>, black keys on the row above) plays whichever
+    division is marked “keyboard”.
+  </p>
+  <div class="row">
+    <label for="octave">Keyboard octave</label>
+    <select id="octave">
+      <option value="-2">−2</option>
+      <option value="-1">−1</option>
+      <option value="0" selected>0</option>
+      <option value="1">+1</option>
+      <option value="2">+2</option>
+    </select>
+  </div>
+</section>
+
+<section class="panel">
+  <h2 class="panel-title">Output</h2>
+  <div class="row">
+    <label for="volume">Volume</label>
+    <input id="volume" type="range" min="0" max="1" step="0.01" value="0.5">
+    <span id="volume-value" class="value">0.50</span>
+
+    <label for="limiter" class="check"><input id="limiter" type="checkbox" checked> limiter</label>
+  </div>
+  <div class="row">
+    <label for="ir">Reverb</label>
+    <select id="ir"></select>
+
+    <label for="wet">Wet</label>
+    <input id="wet" type="range" min="0" max="1" step="0.01" value="0.25">
+    <span id="wet-value" class="value">0.25</span>
+  </div>
+</section>
+
+<section class="panel">
+  <div class="row">
+    <h2 class="panel-title">Stops</h2>
+    <button id="all-on" type="button">All on</button>
+    <button id="all-off" type="button">All off</button>
+  </div>
+  <div id="divisions"></div>
+</section>
+
+<!-- Modulo ES: app.js importa el componente desde ./aeolus/index.js -->
+<script type="module" src="app.js"></script>
+</body>
+</html>

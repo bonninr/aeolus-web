@@ -1,0 +1,16 @@
+{
+  "name": "aeolus-web",
+  "version": "0.1.0",
+  "description": "Aplicacion web del organo aeolus: Web MIDI, teclados en pantalla y registros sobre el componente aeolus-wasm",
+  "license": "GPL-3.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "aeolus-wasm": "file:vendor/aeolus-wasm"
+  },
+  "scripts": {
+    "build": "bash scripts/build.sh",
+    "build:deps": "bash scripts/build.sh --deps",
+    "serve": "python3 -m http.server 8000 --directory dist"
+  }
+}

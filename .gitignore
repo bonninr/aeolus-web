@@ -1,0 +1,11 @@
+# Aplicacion empaquetada: se regenera con scripts/build.sh
+dist/
+
+node_modules/
+
+# Editor / SO
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

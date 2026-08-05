@@ -1,0 +1,211 @@
+:root {
+  --bg: #14110e;
+  --panel: #1e1a15;
+  --edge: #342c22;
+  --ink: #ece4d8;
+  --dim: #a2957f;
+  --brass: #c9a227;
+  --brass-ink: #221b0a;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  padding: 24px;
+  background: var(--bg);
+  color: var(--ink);
+  font: 15px/1.5 "Iowan Old Style", Palatino, Georgia, serif;
+}
+
+.top { max-width: 1100px; margin: 0 auto 20px; }
+.top h1 { margin: 0; font-size: 34px; letter-spacing: 0.06em; font-weight: 600; }
+.sub { margin: 4px 0 0; color: var(--dim); }
+
+.panel {
+  max-width: 1100px;
+  margin: 0 auto 16px;
+  padding: 16px 18px;
+  background: var(--panel);
+  border: 1px solid var(--edge);
+  border-radius: 8px;
+}
+
+.panel-title {
+  margin: 0 12px 0 0;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-weight: 600;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.row + .row { margin-top: 12px; }
+
+label { color: var(--dim); font-size: 14px; }
+.check { display: inline-flex; align-items: center; gap: 6px; }
+
+button {
+  font: inherit;
+  padding: 6px 14px;
+  color: var(--ink);
+  background: #2a2419;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+button:hover { border-color: var(--brass); }
+button:disabled { opacity: 0.45; cursor: default; border-color: var(--edge); }
+
+button.primary { background: var(--brass); color: var(--brass-ink); border-color: var(--brass); font-weight: 600; }
+
+select, input[type=range] { font: inherit; color: var(--ink); }
+
+select {
+  background: #2a2419;
+  border: 1px solid var(--edge);
+  border-radius: 5px;
+  padding: 5px 8px;
+}
+
+input[type=range] { width: 160px; accent-color: var(--brass); }
+
+.value { font-variant-numeric: tabular-nums; color: var(--dim); min-width: 3.2em; }
+
+.log { color: var(--dim); font-size: 14px; }
+
+.hint { color: var(--dim); font-size: 13px; margin: 12px 0 0; max-width: 70ch; }
+kbd {
+  font: 12px/1 ui-monospace, Menlo, Consolas, monospace;
+  padding: 2px 5px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: #2a2419;
+}
+
+.meters { color: var(--dim); font-size: 14px; gap: 24px; }
+.meters label { text-transform: uppercase; letter-spacing: 0.1em; font-size: 11px; margin-right: 6px; }
+#voices, #latency { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* --- divisions and stops --- */
+
+.division + .division { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--edge); }
+
+.division header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 14px;
+  margin-bottom: 10px;
+}
+
+.division h2 { margin: 0; font-size: 19px; font-weight: 600; }
+.channels { color: var(--dim); font-size: 13px; }
+.target, .tremulant { display: inline-flex; align-items: center; gap: 5px; font-size: 13px; }
+
+.stops { display: flex; flex-wrap: wrap; gap: 8px; }
+
+/* Drawstops: out = off, pushed in (lit brass) = on. */
+button.stop {
+  min-width: 104px;
+  padding: 9px 12px;
+  font-size: 13px;
+  text-align: center;
+  border-radius: 6px;
+  box-shadow: inset 0 -2px 0 rgba(0, 0, 0, 0.45);
+}
+
+/* --- on-screen keyboards --- */
+
+.keyboard-wrap {
+  margin-top: 14px;
+  overflow-x: auto;
+}
+
+.keyboard-wrap.empty {
+  color: var(--dim);
+  font-size: 13px;
+}
+
+.keyboard {
+  position: relative;
+  height: 104px;
+  min-width: 520px;
+  border: 1px solid #0c0a07;
+  border-radius: 0 0 6px 6px;
+  background: #0c0a07;
+  touch-action: none;      /* we handle drags ourselves */
+  user-select: none;
+}
+
+.key {
+  position: absolute;
+  top: 0;
+  cursor: pointer;
+}
+
+.key.white {
+  height: 100%;
+  background: linear-gradient(#fdfaf2, #e6dfd0);
+  border: 1px solid #0c0a07;
+  border-radius: 0 0 4px 4px;
+  box-shadow: inset 0 -6px 8px -6px rgba(0, 0, 0, 0.5);
+}
+
+.key.black {
+  height: 62%;
+  z-index: 2;
+  background: linear-gradient(#3a3128, #17130d);
+  border: 1px solid #0c0a07;
+  border-radius: 0 0 3px 3px;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.6);
+}
+
+.key.white.held {
+  background: linear-gradient(#f0d98a, var(--brass));
+  box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.35);
+}
+
+.key.black.held {
+  background: linear-gradient(#b08d1c, #7d6212);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+
+/* Notes outside the division's compass: shown for a straight edge, not playable. */
+.key.out-of-range {
+  cursor: default;
+  opacity: 0.35;
+}
+
+.key-label {
+  position: absolute;
+  bottom: 4px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 9px;
+  letter-spacing: 0.04em;
+  color: #8a7f6b;
+  pointer-events: none;
+}
+
+.channels select {
+  padding: 2px 6px;
+  font-size: 12px;
+}
+
+button.stop[aria-pressed="true"] {
+  background: var(--brass);
+  border-color: #e6c04a;
+  color: var(--brass-ink);
+  font-weight: 600;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35);
+}
