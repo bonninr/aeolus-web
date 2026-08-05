@@ -32,6 +32,9 @@ const state = {
   keyboards: new Map(),
 };
 
+// Familias de registro que declara el motor (AeolusStopType en la API C).
+const STOP_TYPE_REED = 3;
+
 const el = (id) => document.getElementById(id);
 const log = (msg) => {
   const box = el('log');
@@ -114,37 +117,32 @@ function buildStopControls() {
     const section = document.createElement('section');
     section.className = 'division';
 
+    // Cabecera: el titulo va centrado en absoluto (como en el plugin), asi que
+    // los controles se colocan a los lados sin pelearse con el.
     const header = document.createElement('header');
 
     const title = document.createElement('h2');
     title.textContent = division.name;
     header.appendChild(title);
 
-    header.appendChild(buildChannelPicker(division));
-
+    // El punto elige a que division va el teclado del ordenador.
     const target = document.createElement('label');
     target.className = 'target';
+    target.title = 'Recibe el teclado del ordenador';
     const radio = document.createElement('input');
     radio.type = 'radio';
     radio.name = 'activeDivision';
     radio.checked = division.index === state.activeDivision;
     radio.addEventListener('change', () => { state.activeDivision = division.index; });
     target.appendChild(radio);
-    target.appendChild(document.createTextNode(' keyboard'));
     header.appendChild(target);
 
-    if (division.hasTremulant) {
-      const trem = document.createElement('label');
-      trem.className = 'tremulant';
-      const box = document.createElement('input');
-      box.type = 'checkbox';
-      box.addEventListener('change', () => {
-        state.engine.setTremulant(division.index, box.checked);
-      });
-      trem.appendChild(box);
-      trem.appendChild(document.createTextNode(' tremulant'));
-      header.appendChild(trem);
-    }
+    const allOff = document.createElement('button');
+    allOff.type = 'button';
+    allOff.className = 'btn-alloff';
+    allOff.textContent = 'All off';
+    allOff.addEventListener('click', () => setDivisionStops(division, false));
+    header.appendChild(allOff);
 
     section.appendChild(header);
 
@@ -152,25 +150,83 @@ function buildStopControls() {
     list.className = 'stops';
 
     for (const stop of division.stops) {
-      const button = document.createElement('button');
-      button.className = 'stop';
-      button.type = 'button';
-      button.textContent = stop.name;
-      button.setAttribute('aria-pressed', String(stop.enabled));
-
-      button.addEventListener('click', () => {
-        stop.enabled = !stop.enabled;
-        button.setAttribute('aria-pressed', String(stop.enabled));
-        state.engine.setStop(division.index, stop.index, stop.enabled);
-      });
-
-      list.appendChild(button);
+      list.appendChild(buildDrawstop(division, stop));
     }
 
     section.appendChild(list);
+
+    // Columna derecha: canal MIDI y tremulante, como la del plugin.
+    const side = document.createElement('div');
+    side.className = 'division-side';
+    side.appendChild(buildChannelPicker(division));
+
+    if (division.hasTremulant) {
+      const trem = document.createElement('button');
+      trem.type = 'button';
+      trem.className = 'btn-tremulant';
+      trem.textContent = 'Tremulant';
+      trem.setAttribute('aria-pressed', 'false');
+      trem.addEventListener('click', () => {
+        const on = trem.getAttribute('aria-pressed') !== 'true';
+        trem.setAttribute('aria-pressed', String(on));
+        state.engine.setTremulant(division.index, on);
+      });
+      side.appendChild(trem);
+    }
+
+    section.appendChild(side);
     section.appendChild(buildKeyboard(division));
     root.appendChild(section);
   }
+}
+
+// Un tirador redondo: nombre arriba, pie (la longitud del tubo) debajo, tal
+// como vienen del motor separados por un salto de linea.
+function buildDrawstop(division, stop) {
+  const button = document.createElement('button');
+  button.className = 'stop';
+  button.type = 'button';
+  button.setAttribute('aria-pressed', String(stop.enabled));
+
+  const parts = String(stop.name).split('\n');
+  const pitch = parts.length > 1 ? parts.pop() : '';
+
+  const name = document.createElement('span');
+  name.className = 'stop-name';
+  name.textContent = parts.join(' ');
+  button.appendChild(name);
+
+  if (pitch) {
+    const pitchEl = document.createElement('span');
+    pitchEl.className = 'stop-pitch';
+    pitchEl.textContent = pitch;
+    button.appendChild(pitchEl);
+  }
+
+  // La lengueteria va en rojo. El tipo lo declara el modelo de tubo; si el
+  // componente es anterior a que se expusiera, simplemente no se colorea.
+  if (stop.type === STOP_TYPE_REED) button.classList.add('reed');
+
+  button.addEventListener('click', () => {
+    stop.enabled = !stop.enabled;
+    button.setAttribute('aria-pressed', String(stop.enabled));
+    state.engine.setStop(division.index, stop.index, stop.enabled);
+  });
+
+  return button;
+}
+
+function setDivisionStops(division, enabled) {
+  const section = el('divisions').querySelectorAll('section.division')[division.index];
+
+  for (const stop of division.stops) {
+    if (stop.enabled === enabled) continue;
+    stop.enabled = enabled;
+    state.engine.setStop(division.index, stop.index, enabled);
+  }
+
+  for (const button of section.querySelectorAll('button.stop'))
+    button.setAttribute('aria-pressed', String(enabled));
 }
 
 // --- on-screen keyboards ---------------------------------------------------
@@ -195,7 +251,7 @@ function buildKeyboard(division) {
   const hi = division.noteMax;
 
   if (!(hi >= lo) || lo < 0) {
-    wrap.textContent = 'No playable compass reported for this division.';
+    wrap.textContent = 'El motor no reporta ambito tocable para esta division.';
     wrap.className = 'keyboard-wrap empty';
     return wrap;
   }
@@ -353,8 +409,11 @@ function releaseAllKeys() {
 
 function buildChannelPicker(division) {
   const label = document.createElement('label');
-  label.className = 'channels';
-  label.appendChild(document.createTextNode('MIDI '));
+  label.className = 'field';
+
+  const caption = document.createElement('div');
+  caption.textContent = 'Canal MIDI';
+  label.appendChild(caption);
 
   const select = document.createElement('select');
 
@@ -415,14 +474,14 @@ function buildIRList() {
 
 async function initMidi() {
   if (!navigator.requestMIDIAccess) {
-    el('midi-status').textContent = 'Web MIDI not supported by this browser';
+    el('midi-status').textContent = 'Este navegador no soporta Web MIDI';
     return;
   }
 
   try {
     state.midi = await navigator.requestMIDIAccess();
   } catch (err) {
-    el('midi-status').textContent = 'MIDI access denied';
+    el('midi-status').textContent = 'Acceso MIDI denegado';
     return;
   }
 
@@ -438,9 +497,9 @@ function refreshMidiInputs() {
   const inputs = [...state.midi.inputs.values()];
 
   if (inputs.length === 0) {
-    el('midi-status').textContent = 'No MIDI inputs found - plug in a keyboard';
+    el('midi-status').textContent = 'Sin entradas MIDI: conecta un teclado';
     const option = document.createElement('option');
-    option.textContent = '(none)';
+    option.textContent = '(ninguna)';
     select.appendChild(option);
     return;
   }
@@ -464,7 +523,7 @@ function connectMidiInput(id) {
 
   state.midiInput = input;
   input.onmidimessage = onMidiMessage;
-  el('midi-status').textContent = 'Listening on ' + input.name;
+  el('midi-status').textContent = 'Escuchando en ' + input.name;
 }
 
 function onMidiMessage(event) {
