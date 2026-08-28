@@ -1,9 +1,9 @@
 // ---------------------------------------------------------------------------
-//  app.js - interfaz de la aplicacion web del organo aeolus.
+//  app.js - the interface of the aeolus organ web application.
 //
-//  Esto es solo la UI: los controles, el teclado en pantalla y la conexion
-//  Web MIDI. Todo el audio lo lleva el componente aeolus-wasm, que corre el
-//  motor en el hilo de audio; aqui nunca se toca el worklet directamente.
+//  This is only the UI: the controls, the on-screen keyboard and the Web
+//  MIDI connection. All the audio is carried by the aeolus-wasm component,
+//  which runs the engine on the audio thread; the worklet is never touched here.
 //
 //  Copyright (C) 2026 aeolus-core contributors
 //  Licensed under GPL-3.0
@@ -11,10 +11,10 @@
 
 import { AeolusEngine } from './aeolus/index.js';
 
-// Lo sustituye scripts/build.sh al empaquetar dist/. El componente lo anade
-// como ?v= al processor y al .wasm: sin eso un navegador empareja tan tranquilo
-// un processor cacheado con un app.js nuevo, y el desajuste aparece como
-// funciones del motor que faltan, no como un error.
+// scripts/build.sh substitutes it when packaging dist/. The component appends
+// it as ?v= to the processor and the .wasm: without that a browser will
+// happily pair a cached processor with a fresh app.js, and the mismatch shows
+// up as missing engine functions, not as an error.
 const BUILD_ID = '__BUILD_ID__';
 
 const state = {
@@ -32,7 +32,7 @@ const state = {
   keyboards: new Map(),
 };
 
-// Familias de registro que declara el motor (AeolusStopType en la API C).
+// Stop families the engine declares (AeolusStopType in the C API).
 const STOP_TYPE_REED = 3;
 
 const el = (id) => document.getElementById(id);
@@ -47,15 +47,15 @@ async function start() {
   if (state.audio) return;
 
   el('start').disabled = true;
-  log('Cargando el motor...');
+  log('Loading the engine...');
 
-  // 'interactive' pide al navegador el buffer mas pequeno que quiera darnos.
+  // 'interactive' asks the browser for the smallest buffer it will give us.
   state.audio = new AudioContext({ latencyHint: 'interactive' });
 
   try {
-    // Resuelve cuando el motor esta listo: son unos segundos, porque genera
-    // la onda de cada tubo.
-    log('Generando las ondas de los tubos (unos segundos)...');
+    // Resolves when the engine is ready: a few seconds, because it generates
+    // the wave for every pipe.
+    log('Generating the pipe waves (a few seconds)...');
 
     state.engine = await AeolusEngine.create(state.audio, {
       baseUrl: './aeolus/',
@@ -65,7 +65,7 @@ async function start() {
       reverbIR: 0,
     });
   } catch (err) {
-    log('Error del motor: ' + (err && err.message ? err.message : err));
+    log('Engine error: ' + (err && err.message ? err.message : err));
     el('start').disabled = false;
     return;
   }
@@ -75,15 +75,15 @@ async function start() {
     el('voices').textContent = String(e.detail);
   });
   state.engine.addEventListener('error', (e) => {
-    log('Error del motor: ' + e.detail);
+    log('Engine error: ' + e.detail);
   });
 
   await state.audio.resume();
 
   state.spec = state.engine.spec;
 
-  // Cada division escucha en omni de fabrica, asi que una nota haria sonar el
-  // organo entero y los teclados no serian independientes.
+  // Every division listens omni out of the box, so one note would sound the
+  // whole organ and the keyboards would not be independent.
   state.engine.assignChannelsPerDivision();
 
   buildStopControls();
@@ -92,7 +92,7 @@ async function start() {
   initMidi();
 
   const stops = state.spec.divisions.reduce((n, d) => n + d.stops.length, 0);
-  log(`${state.spec.version} listo - ${state.spec.divisions.length} divisiones, ${stops} registros`);
+  log(`${state.spec.version} ready - ${state.spec.divisions.length} divisions, ${stops} stops`);
 }
 
 function reportLatency() {
@@ -117,18 +117,18 @@ function buildStopControls() {
     const section = document.createElement('section');
     section.className = 'division';
 
-    // Cabecera: el titulo va centrado en absoluto (como en el plugin), asi que
-    // los controles se colocan a los lados sin pelearse con el.
+    // Header: the title is centred absolutely (as in the plugin), so the
+    // controls are placed either side without fighting it.
     const header = document.createElement('header');
 
     const title = document.createElement('h2');
     title.textContent = division.name;
     header.appendChild(title);
 
-    // El punto elige a que division va el teclado del ordenador.
+    // The dot picks which division the computer keyboard plays.
     const target = document.createElement('label');
     target.className = 'target';
-    target.title = 'Recibe el teclado del ordenador';
+    target.title = 'Takes the computer keyboard';
     const radio = document.createElement('input');
     radio.type = 'radio';
     radio.name = 'activeDivision';
@@ -155,7 +155,7 @@ function buildStopControls() {
 
     section.appendChild(list);
 
-    // Columna derecha: canal MIDI y tremulante, como la del plugin.
+    // Right hand column: MIDI channel and tremulant, as in the plugin.
     const side = document.createElement('div');
     side.className = 'division-side';
     side.appendChild(buildChannelPicker(division));
@@ -180,8 +180,8 @@ function buildStopControls() {
   }
 }
 
-// Un tirador redondo: nombre arriba, pie (la longitud del tubo) debajo, tal
-// como vienen del motor separados por un salto de linea.
+// A round drawknob: name on top, foot (the pipe length) underneath, exactly
+// as they come from the engine, separated by a line break.
 function buildDrawstop(division, stop) {
   const button = document.createElement('button');
   button.className = 'stop';
@@ -203,8 +203,8 @@ function buildDrawstop(division, stop) {
     button.appendChild(pitchEl);
   }
 
-  // La lengueteria va en rojo. El tipo lo declara el modelo de tubo; si el
-  // componente es anterior a que se expusiera, simplemente no se colorea.
+  // Reed stops go in red. The type is declared by the pipe model; if the
+  // component predates it being exposed, it simply is not coloured.
   if (stop.type === STOP_TYPE_REED) button.classList.add('reed');
 
   button.addEventListener('click', () => {
@@ -251,7 +251,7 @@ function buildKeyboard(division) {
   const hi = division.noteMax;
 
   if (!(hi >= lo) || lo < 0) {
-    wrap.textContent = 'El motor no reporta ambito tocable para esta division.';
+    wrap.textContent = 'The engine reports no playable compass for this division.';
     wrap.className = 'keyboard-wrap empty';
     return wrap;
   }
@@ -412,7 +412,7 @@ function buildChannelPicker(division) {
   label.className = 'field';
 
   const caption = document.createElement('div');
-  caption.textContent = 'Canal MIDI';
+  caption.textContent = 'MIDI channel';
   label.appendChild(caption);
 
   const select = document.createElement('select');
@@ -450,7 +450,7 @@ function channelSelectValue(mask) {
 function setAllStops(enabled) {
   if (!state.engine) return;   // los controles existen antes de que cargue el motor
 
-  // El componente actualiza su propio spec, asi que aqui solo hay que reflejarlo.
+  // The component updates its own spec, so all that is needed here is to mirror it.
   state.engine.setAllStops(enabled);
 
   for (const button of document.querySelectorAll('button.stop'))
@@ -474,14 +474,14 @@ function buildIRList() {
 
 async function initMidi() {
   if (!navigator.requestMIDIAccess) {
-    el('midi-status').textContent = 'Este navegador no soporta Web MIDI';
+    el('midi-status').textContent = 'This browser does not support Web MIDI';
     return;
   }
 
   try {
     state.midi = await navigator.requestMIDIAccess();
   } catch (err) {
-    el('midi-status').textContent = 'Acceso MIDI denegado';
+    el('midi-status').textContent = 'MIDI access denied';
     return;
   }
 
@@ -497,9 +497,9 @@ function refreshMidiInputs() {
   const inputs = [...state.midi.inputs.values()];
 
   if (inputs.length === 0) {
-    el('midi-status').textContent = 'Sin entradas MIDI: conecta un teclado';
+    el('midi-status').textContent = 'No MIDI inputs: plug in a keyboard';
     const option = document.createElement('option');
-    option.textContent = '(ninguna)';
+    option.textContent = '(none)';
     select.appendChild(option);
     return;
   }
@@ -523,7 +523,7 @@ function connectMidiInput(id) {
 
   state.midiInput = input;
   input.onmidimessage = onMidiMessage;
-  el('midi-status').textContent = 'Escuchando en ' + input.name;
+  el('midi-status').textContent = 'Listening on ' + input.name;
 }
 
 function onMidiMessage(event) {

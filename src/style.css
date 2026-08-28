@@ -1,26 +1,26 @@
 /* ---------------------------------------------------------------------------
-   Consola del organo, siguiendo la del plugin original de Archie3d:
-   fondo gris muy oscuro, tiradores redondos que se encienden en amarillo,
-   lengueteria rotulada en rojo y titulos de division en tipo antigua.
+   The organ console, following the one in Archie3d’s original plugin:
+   a very dark grey background, round drawknobs that light up yellow,
+   reed stops labelled in red, and division titles in an old-style face.
    --------------------------------------------------------------------------- */
 
 :root {
-  --console:     #2b2b2b;   /* fondo general */
-  --row:         #333333;   /* fila de division */
+  --console:     #2b2b2b;   /* overall background */
+  --row:         #333333;   /* division row */
   --row-alt:     #2f2f2f;
   --edge:        #1c1c1c;
   --ink:         #dcdcdc;
   --dim:         #8f8f8f;
 
-  --knob-top:    #cfcfcf;   /* cara del tirador apagado */
+  --knob-top:    #cfcfcf;   /* face of an unlit drawknob */
   --knob-bottom: #8e8e8e;
-  --knob-on-top: #fff34a;   /* encendido */
+  --knob-on-top: #fff34a;   /* lit */
   --knob-on-bot: #f2d900;
   --knob-text:   #1a1a1a;
-  --reed:        #d8341c;   /* rotulo de lengueteria */
+  --reed:        #d8341c;   /* reed stop label */
 
-  --title:       #d9d2a8;   /* titulos de division */
-  --green:       #557a2e;   /* couplers y secuenciador en el original */
+  --title:       #d9d2a8;   /* division titles */
+  --green:       #557a2e;   /* couplers and sequencer in the original */
   --panic:       #a8261c;
   --meter:       #35b09a;
 }
@@ -45,7 +45,7 @@ body {
   overflow: hidden;
 }
 
-/* --- barra superior ------------------------------------------------------ */
+/* --- top bar ------------------------------------------------------------- */
 
 .topbar {
   display: flex;
@@ -74,7 +74,7 @@ select {
   padding: 3px 6px;
 }
 
-/* Deslizadores finos con la linea verde-azulada del original. */
+/* Thin sliders with the original’s blue-green line. */
 .slider {
   -webkit-appearance: none;
   appearance: none;
@@ -123,7 +123,7 @@ button:disabled { opacity: 0.45; cursor: default; }
 
 .version { margin-left: auto; color: var(--dim); font-size: 12px; }
 
-/* --- fila de division ---------------------------------------------------- */
+/* --- division row -------------------------------------------------------- */
 
 .division {
   position: relative;
@@ -144,7 +144,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   padding: 4px 12px 0;
 }
 
-/* Titulo centrado en tipo antigua, como el "Manual III" del plugin. */
+/* Title centred in an old-style face, like the plugin’s "Manual III". */
 .division h2 {
   position: absolute;
   left: 0; right: 0;
@@ -181,7 +181,7 @@ button:disabled { opacity: 0.45; cursor: default; }
   text-transform: uppercase;
 }
 
-/* --- tiradores redondos -------------------------------------------------- */
+/* --- round drawknobs ----------------------------------------------------- */
 
 .stops {
   grid-column: 1;
@@ -225,13 +225,13 @@ button.stop[aria-pressed="true"] {
     inset 0 5px 8px -5px rgba(255, 255, 255, 0.85);
 }
 
-/* La lengueteria va rotulada en rojo, encendida o no. */
+/* Reed stops are labelled in red, lit or not. */
 button.stop.reed { color: var(--reed); }
 
 .stop-name  { display: block; padding: 0 6px; }
 .stop-pitch { display: block; font-size: 11px; }
 
-/* --- columna derecha: canal MIDI y tremulante ---------------------------- */
+/* --- right hand column: MIDI channel and tremulant ----------------------- */
 
 .division-side {
   grid-column: 2;
@@ -249,7 +249,7 @@ button.stop.reed { color: var(--reed); }
 .btn-tremulant { width: 100%; }
 .btn-tremulant[aria-pressed="true"] { background: var(--green); border-color: #6b9a3c; color: #f2f2f2; }
 
-/* --- teclados ------------------------------------------------------------ */
+/* --- keyboards ----------------------------------------------------------- */
 
 .keyboard-wrap {
   grid-column: 1 / -1;
@@ -286,12 +286,12 @@ button.stop.reed { color: var(--reed); }
   box-shadow: 0 3px 4px rgba(0, 0, 0, 0.6);
 }
 
-/* Teclas pulsadas: el verde oliva del teclado del plugin. */
+/* Pressed keys: the olive green of the plugin’s keyboard. */
 .key.white.held { background: linear-gradient(#c9c24a, #a89c1e); }
 .key.black.held { background: linear-gradient(#8e8420, #6d6414); }
 
-/* Fuera del ambito de la division: se dibujan para que el teclado tenga
-   bordes rectos, pero ni suenan ni se pueden pulsar. */
+/* Outside the division’s compass: drawn so the keyboard has straight edges,
+   but they neither sound nor can be pressed. */
 .key.white.out-of-range { background: linear-gradient(#a9a9a9, #8d8d8d); cursor: default; }
 .key.black.out-of-range { background: linear-gradient(#3a3a3a, #2a2a2a); cursor: default; }
 
@@ -304,7 +304,7 @@ button.stop.reed { color: var(--reed); }
   pointer-events: none;
 }
 
-/* --- pie ----------------------------------------------------------------- */
+/* --- footer -------------------------------------------------------------- */
 
 .footerbar {
   display: flex;

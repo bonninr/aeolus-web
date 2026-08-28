@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Aeolus — órgano de tubos en WebAssembly</title>
+<title>Aeolus — pipe organ in WebAssembly</title>
 <link rel="icon" href="data:,">
 <link rel="stylesheet" href="style.css">
 </head>
@@ -11,39 +11,39 @@
 
 <div class="console">
 
-  <!-- Barra superior: lecturas, reverb, volumen y panico, como en el plugin -->
+  <!-- Top bar: readouts, reverb, volume and panic, as in the plugin -->
   <div class="topbar">
-    <span class="readout"><label>Voces:</label> <span id="voices">0</span></span>
-    <span class="readout"><label>Latencia:</label> <span id="latency">—</span></span>
+    <span class="readout"><label>Voices:</label> <span id="voices">0</span></span>
+    <span class="readout"><label>Latency:</label> <span id="latency">—</span></span>
 
     <label class="field" for="ir">Reverb:</label>
     <select id="ir" class="field-control"></select>
     <input id="wet" class="slider" type="range" min="0" max="1" step="0.01" value="0.25"
-           aria-label="Mezcla de reverb">
+           aria-label="Reverb mix">
 
-    <label class="field" for="volume">Volumen:</label>
+    <label class="field" for="volume">Volume:</label>
     <input id="volume" class="slider" type="range" min="0" max="1" step="0.01" value="0.5">
 
-    <label class="check"><input id="limiter" type="checkbox" checked> limitador</label>
+    <label class="check"><input id="limiter" type="checkbox" checked> limiter</label>
 
-    <button id="start" class="btn-start" type="button">Arrancar audio</button>
+    <button id="start" class="btn-start" type="button">Start audio</button>
     <button id="panic" class="btn-panic" type="button">PANIC</button>
 
-    <span class="version" id="log">Pulsa «Arrancar audio»</span>
+    <span class="version" id="log">Press “Start audio”</span>
   </div>
 
-  <!-- Una fila por division: registros a la izquierda, canal y tremulante a la derecha -->
+  <!-- One row per division: stops on the left, channel and tremulant on the right -->
   <div id="divisions"></div>
 
-  <!-- Pie: entrada MIDI y octava del teclado del ordenador -->
+  <!-- Footer: MIDI input and computer keyboard octave -->
   <div class="footerbar">
-    <label class="field" for="midi-input">Entrada MIDI</label>
-    <select id="midi-input" class="field-control"><option>(ninguna)</option></select>
-    <span id="midi-status" class="readout">Sin conectar</span>
+    <label class="field" for="midi-input">MIDI input</label>
+    <select id="midi-input" class="field-control"><option>(none)</option></select>
+    <span id="midi-status" class="readout">Not connected</span>
 
     <span class="spacer"></span>
 
-    <label class="field" for="octave">Octava del teclado</label>
+    <label class="field" for="octave">Keyboard octave</label>
     <select id="octave" class="field-control">
       <option value="-2">−2</option>
       <option value="-1">−1</option>
@@ -52,20 +52,20 @@
       <option value="2">+2</option>
     </select>
 
-    <button id="all-on" type="button">Todos los registros</button>
-    <button id="all-off" type="button">Ninguno</button>
+    <button id="all-on" type="button">All stops</button>
+    <button id="all-off" type="button">None</button>
   </div>
 
   <p class="hint">
-    Cada división tiene su teclado y su canal MIDI —  Manual III en 1, II en 2,
-    I en 3, Pedal en 4 — para que suenen por separado. El teclado del ordenador
-    (<kbd>A</kbd>…<kbd>'</kbd>, negras en la fila de arriba) toca la división
-    marcada con el punto.
+    Each division has its own keyboard and its own MIDI channel — Manual III on
+    1, II on 2, I on 3, Pedal on 4 — so they sound apart. The computer keyboard
+    (<kbd>A</kbd>…<kbd>'</kbd>, sharps on the row above) plays the division
+    marked with the dot.
   </p>
 
 </div>
 
-<!-- Modulo ES: app.js importa el componente desde ./aeolus/index.js -->
+<!-- ES module: app.js imports the component from ./aeolus/index.js -->
 <script type="module" src="app.js"></script>
 </body>
 </html>
