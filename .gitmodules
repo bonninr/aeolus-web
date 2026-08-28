@@ -1,3 +1,3 @@
 [submodule "vendor/aeolus-wasm"]
 	path = vendor/aeolus-wasm
-	url = C:/Users/bonni/aeolus/aeolus-wasm
+	url = https://github.com/bonninr/aeolus-wasm.git
